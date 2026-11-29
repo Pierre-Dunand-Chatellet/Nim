@@ -4,39 +4,33 @@ import random
 import os
 import sys
 
-# ── Palette : Mode Lecture (Sépia - Doux pour les yeux) ─────────────────────
-BG        = "#EADDCD"  # Parchemin très doux (anti-lumière bleue)
-PANEL     = "#DCC7B0"  # Parchemin légèrement plus sombre
-ACCENT    = "#A66E4E"  # Marron cuir / Terre de Sienne
-GOLD      = "#C48B5D"  # Ocre doux
-WHITE     = "#3A2E25"  # Marron expresso très foncé (pour la lisibilité du texte)
-MUTED     = "#827265"  # Marron grisé (textes secondaires)
-BTN_HOVER = "#8B583B"  # Cuir foncé au survol du bouton
-GREEN     = "#6B845C"  # Vert mousse (Victoires / Bouton rejouer)
+BG        = "#EADDCD"
+PANEL     = "#DCC7B0"
+ACCENT    = "#A66E4E"
+GOLD      = "#C48B5D"
+WHITE     = "#3A2E25"
+MUTED     = "#827265"
+BTN_HOVER = "#8B583B"
+GREEN     = "#6B845C"
 
 
-# ── Logique du jeu ──────────────────────────────────────────────────────────
 def choix_ordinateur(nb_objet, difficulte):
-    # Niveau 1 : Aléatoire, mais finit la partie s'il le peut
     if difficulte == 1:
         if nb_objet <= 3:
             return nb_objet
         return random.randint(1, 3)
     
-    # Niveau 2 : Aléatoire au-dessus de 12, puis stratégique en dessous de 13
     elif difficulte == 2:
         if nb_objet < 13:
             reste = nb_objet % 4
             return random.randint(1, 3) if reste == 0 else reste
         return random.randint(1, 3)
     
-    # Niveau 3 : Stratégie gagnante dès le début
     else:
         reste = nb_objet % 4
         return random.randint(1, 3) if reste == 0 else reste
 
 
-# ── Interface graphique ─────────────────────────────────────────────────────
 class NimApp(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -53,11 +47,9 @@ class NimApp(tk.Tk):
         self.title("Jeu de Nim")
         self.configure(bg=BG)
         
-        # Taille minimale et padding global pour l'écart des fenêtres
         self.minsize(650, 680)
         self.config(padx=30, pady=30)
 
-        # Polices
         self.f_title = tkfont.Font(family="Georgia",  size=28, weight="bold")
         self.f_sub   = tkfont.Font(family="Georgia",  size=14, slant="italic")
         self.f_body  = tkfont.Font(family="Courier",  size=12)
@@ -68,7 +60,6 @@ class NimApp(tk.Tk):
         self._build_menu()
         self._center(800, 720)
 
-    # ── Utilitaires ─────────────────────────────────────────────────────────
     def _center(self, w, h):
         self.update_idletasks()
         x = (self.winfo_screenwidth()  - w) // 2
@@ -89,9 +80,6 @@ class NimApp(tk.Tk):
         b.bind("<Leave>", lambda e: b.config(bg=color))
         return b
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # ÉCRAN 1 : MENU PRINCIPAL
-    # ─────────────────────────────────────────────────────────────────────────
     def _build_menu(self):
         self._clear()
         self.resizable(True, True)
@@ -104,7 +92,6 @@ class NimApp(tk.Tk):
         tk.Label(outer, text="Un duel tactique : celui qui prend le dernier objet gagne !",
                  font=self.f_sub, bg=BG, fg=WHITE, wraplength=550, justify="center").pack(pady=(0, 40))
 
-        # Erreur corrigée ici (caractère parasite supprimé)
         self._btn(outer, "❯  Défier un ami (Local)",
                   lambda: self._start_game("pvp")).pack(fill="x", pady=10)
         self._btn(outer, "❯  Affronter l'ordinateur",
@@ -115,9 +102,6 @@ class NimApp(tk.Tk):
 
         self.bind("<Configure>", lambda e: outer.place(relx=0.5, rely=0.5, anchor="center"))
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # ÉCRAN 2 : SELECTION DE LA DIFFICULTÉ
-    # ─────────────────────────────────────────────────────────────────────────
     def _build_difficulty_menu(self):
         self._clear()
 
@@ -143,9 +127,6 @@ class NimApp(tk.Tk):
 
         self.bind("<Configure>", lambda e: outer.place(relx=0.5, rely=0.5, anchor="center"))
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # ÉCRAN DE JEU
-    # ─────────────────────────────────────────────────────────────────────────
     def _start_game(self, mode, difficulte=None):
         self._clear()
 
@@ -153,9 +134,8 @@ class NimApp(tk.Tk):
         self.difficulte = difficulte
         self.nb_objet   = 20
         self.game_over  = False
-        self.joueur     = 1  # Le Joueur 1 ouvre toujours la partie
+        self.joueur     = 1
 
-        # Attribution aléatoire des rôles (Joueur 1 ou Joueur 2)
         if mode == "pvc":
             if random.choice([True, False]):
                 self.humain     = 1
@@ -175,7 +155,6 @@ class NimApp(tk.Tk):
         self.rowconfigure(5, weight=0)
         self.columnconfigure(0, weight=1)
 
-        # ── En-tête ───────────────────────────────────────────────────────────
         hdr = tk.Frame(self, bg=PANEL, pady=16)
         hdr.grid(row=0, column=0, sticky="ew")
         hdr.columnconfigure(0, weight=1)
@@ -191,7 +170,6 @@ class NimApp(tk.Tk):
             tk.Label(hdr, text="Mode 2 joueurs en local", font=self.f_small,
                      bg=PANEL, fg=WHITE).grid(row=1, column=0)
 
-        # ── Tour + compteur ───────────────────────────────────────────────────
         info_frame = tk.Frame(self, bg=BG)
         info_frame.grid(row=1, column=0, pady=(20, 0))
         self.lbl_tour  = tk.Label(info_frame, font=self.f_sub,  bg=BG, fg=GOLD)
@@ -201,11 +179,9 @@ class NimApp(tk.Tk):
         tk.Label(info_frame, text="objets restants sur la table", font=self.f_small,
                  bg=BG, fg=MUTED).pack()
 
-        # ── Canvas responsive ─────────────────────────────────────────────────
         self.canvas = tk.Canvas(self, bg=BG, highlightthickness=0)
         self.canvas.grid(row=2, column=0, sticky="nsew", padx=10, pady=15)
 
-        # ── Log / Journal de texte (Phrases d'ambiance intégrées) ─────────────
         if mode == "pvc":
             if self.humain == 1:
                 msg_debut = "La partie commence ! Vous êtes le Joueur 1, c'est à vous d'ouvrir le bal."
@@ -218,7 +194,6 @@ class NimApp(tk.Tk):
                                 wraplength=650)
         self.lbl_log.grid(row=3, column=0, pady=(0, 10))
 
-        # ── Boutons 1 / 2 / 3 ────────────────────────────────────────────────
         btn_frame_game = tk.Frame(self, bg=BG)
         btn_frame_game.grid(row=4, column=0, pady=10)
         tk.Label(btn_frame_game, text="Prendre :", font=self.f_body,
@@ -229,20 +204,15 @@ class NimApp(tk.Tk):
             b.grid(row=0, column=k, padx=8)
             self.btns.append(b)
 
-        # ── Retour menu ───────────────────────────────────────────────────────
         self._btn(self, "↩  Quitter la partie", self._build_menu,
                   color=MUTED, hover="#6A5A4E").grid(row=5, column=0, pady=(10, 5))
 
         self.bind("<Configure>", lambda e: self.after_idle(self._draw_canvas))
         self._refresh()
 
-        # Si l'ordinateur est le Joueur 1, il lance automatiquement son coup initial
         if mode == "pvc" and self.joueur == self.ordinateur:
             self.after(1200, self._computer_play)
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # DESSIN DU CANVAS
-    # ─────────────────────────────────────────────────────────────────────────
     def _draw_canvas(self):
         self.update_idletasks()
         c  = self.canvas
@@ -260,7 +230,6 @@ class NimApp(tk.Tk):
         bar_y  = 8
         usable = cw - 2 * pad_x
 
-        # Barre de progression
         c.create_rectangle(pad_x, bar_y, pad_x + usable, bar_y + bar_h,
                            fill=PANEL, outline="")
         filled = int(usable * n / 20)
@@ -270,7 +239,6 @@ class NimApp(tk.Tk):
         c.create_text(cw // 2, bar_y + bar_h // 2,
                       text=f"{n} / 20", fill=BG, font=self.f_small)
 
-        # Grille de ronds
         cols      = 10
         rows      = 2
         gap       = 10
@@ -296,9 +264,6 @@ class NimApp(tk.Tk):
             c.create_oval(cx - r, cy - r, cx + r, cy + r,
                           fill=color, outline="")
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # RAFRAÎCHISSEMENT
-    # ─────────────────────────────────────────────────────────────────────────
     def _refresh(self):
         self.lbl_count.config(text=str(self.nb_objet))
 
@@ -319,9 +284,6 @@ class NimApp(tk.Tk):
         for b in self.btns:
             b.config(state=state)
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # COUPS
-    # ─────────────────────────────────────────────────────────────────────────
     def _human_play(self, n):
         if n > self.nb_objet:
             self.lbl_log.config(
@@ -352,9 +314,6 @@ class NimApp(tk.Tk):
         if self.mode == "pvc" and self.joueur == self.ordinateur:
             self.after(900, self._computer_play)
 
-    # ─────────────────────────────────────────────────────────────────────────
-    # FIN DE PARTIE
-    # ─────────────────────────────────────────────────────────────────────────
     def _end_game(self):
         self.game_over = True
 
