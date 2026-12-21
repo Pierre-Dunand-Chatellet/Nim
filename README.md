@@ -5,13 +5,13 @@
 Jeu de Nim : 20 objets sur la table, on en prend 1 à 3 par tour, et celui qui prend
 le dernier gagne. Trois niveaux d'adversaire.
 
-En ligne : https://dunandchatellet.fr/Nim/nim.html
+En ligne : https://dunandchatellet.fr/Nim/
 
 ## Deux versions du même jeu
 
 | Version | Fichiers |
 | --- | --- |
-| Originale, en Python (Tkinter) | `python-source/nim.py`, compilée en `Nim.exe` |
+| Originale, en Python (Tkinter) | `python-source/nim.py`, compilée en [`Nim.exe`](https://dunandchatellet.fr/Nim/Nim.exe) (sur le site, pas dans ce dépôt) |
 | Portage web, jouable sans rien installer | `nim.html`, `nim.css`, `nim.js` |
 
 **Qui a écrit quoi :** la version Python est de moi. Le portage web (`nim.html`,
@@ -24,7 +24,7 @@ suit les règles une à une, y compris la stratégie de l'adversaire.
 python python-source/nim.py
 ```
 
-Tkinter est fourni avec Python. Le `.exe` livré n'est pas signé : Windows affiche
+Tkinter est fourni avec Python. Le `.exe` n'est pas signé : Windows affiche
 un avertissement SmartScreen au premier lancement.
 
 ---

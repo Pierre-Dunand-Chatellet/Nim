@@ -34,6 +34,7 @@ def choix_ordinateur(nb_objet, difficulte):
 class NimApp(tk.Tk):
     def __init__(self):
         super().__init__()
+        self.minuteur = None
         
 
         try:
@@ -67,6 +68,9 @@ class NimApp(tk.Tk):
         self.geometry(f"{w}x{h}+{x}+{y}")
 
     def _clear(self):
+        if self.minuteur is not None:
+            self.after_cancel(self.minuteur)
+            self.minuteur = None
         for w in self.winfo_children():
             w.destroy()
         self.unbind("<Configure>")
@@ -211,7 +215,7 @@ class NimApp(tk.Tk):
         self._refresh()
 
         if mode == "pvc" and self.joueur == self.ordinateur:
-            self.after(1200, self._computer_play)
+            self.minuteur = self.after(1200, self._computer_play)
 
     def _draw_canvas(self):
         self.update_idletasks()
@@ -312,7 +316,7 @@ class NimApp(tk.Tk):
         self.joueur = 2 if self.joueur == 1 else 1
         self._refresh()
         if self.mode == "pvc" and self.joueur == self.ordinateur:
-            self.after(900, self._computer_play)
+            self.minuteur = self.after(900, self._computer_play)
 
     def _end_game(self):
         self.game_over = True

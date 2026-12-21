@@ -29,8 +29,10 @@ for (let i = 0; i < TOTAL_OBJECTS; i++) {
 const dotEls = Array.from(dotsGrid.children);
 
 let state = null;
+let minuteur = null;
 
 function showScreen(name) {
+  clearTimeout(minuteur);
   Object.values(screens).forEach((s) => s.classList.remove("is-active"));
   screens[name].classList.add("is-active");
 }
@@ -115,7 +117,7 @@ function startGame(mode, difficulte) {
   refresh();
 
   if (mode === "pvc" && state.joueur === state.ordinateur) {
-    setTimeout(computerPlay, 1200);
+    minuteur = setTimeout(computerPlay, 1200);
   }
 }
 
@@ -176,7 +178,7 @@ function applyMove(n) {
   state.joueur = state.joueur === 1 ? 2 : 1;
   refresh();
   if (state.mode === "pvc" && state.joueur === state.ordinateur) {
-    setTimeout(computerPlay, 900);
+    minuteur = setTimeout(computerPlay, 900);
   }
 }
 
